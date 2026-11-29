@@ -767,6 +767,14 @@ int  uvm2_draw_rotated(void);
 /* the game's picture fitted to the tube, upright or turned (v1.4.11; UVM2_HAS_VIEW_FIT) */
 void uvm2_view_field(int x0,int x1,int y0,int y1,int aw,int ah);   /* its box, and its shape aw:ah */
 void uvm2_view_map(int32_t *x,int32_t *y);                          /* the mapping in force */
+int  uvm2_view_field_get(int32_t f[4]);   /* v1.4.19: 1 and {x0,x1,y0,y1}, or 0 if none declared */
+
+/* the stage: the picture fitted under an overlay (v1.4.19; UVM2_HAS_STAGE) */
+#define UVM2_STAGE_SLOTS 4
+extern volatile int32_t uvm2_stage[UVM2_STAGE_SLOTS][4];  /* {w,h per mille; x,y device units} */
+void uvm2_stage_slot(int slot);           /* which overlay is in force (0 if never called) */
+int  uvm2_stage_slot_current(void);
+void uvm2_stage_refresh(void);            /* after writing uvm2_stage[][] yourself */
 
 void uvm2_draw_delta_patterned(int dx,int dy,const unsigned char *gaps,int n);
 int  uvm2_draw_sweep_sr(int dx,int dy,const unsigned char *pattern,int n,int step);
@@ -802,6 +810,11 @@ the box is as large as the tube shows without changing its shape, its width acro
 upright and along it with the console on its side. The tube is the console's calibration
 (WIN X, WIN Y, ASPECT), or the photographed one on a console still on the stock square.
 UVMC2 only; without a call nothing changes. See [14](14-options-intro-and-fit.md).
+
+**The stage** (v1.4.19): a gain per axis and an offset, applied after the rotation and the fit,
+from the slot in force; the identity costs one test per draw call. Set on the calibration
+screen (STAGE W / H / X / Y) and saved with the game's settings. See
+[14](14-options-intro-and-fit.md).
 
 **A fixed refresh is held** (v1.4.12): between frames the SDK pads the list with a filler
 up to what really fits in the period, measured by core 1 each frame (the lowest over the
@@ -996,6 +1009,9 @@ struct uvm2_config {
     int32_t win_x, win_y; /* what the tube shows, half extents in deflection units */
     int32_t bright_pct;   /* brightness gain, percent, 100 = as asked (game setting) */
     int32_t buttons;      /* the button map: 1234 = as wired; six digits with the stick's up/down (v1.4.17) */
+    int32_t turn;         /* 1 = turn with buttons (v1.4.17) */
+    int32_t usb_volume;   /* the headphones' level + 1, 0 = default (v1.4.17) */
+    int32_t stage[4][4];  /* the stage per slot: w, h, x, y (v1.4.19, game setting) */
 };
 int  uvm2_config_load(void);
 int  uvm2_config_save(void);
@@ -1022,6 +1038,9 @@ uint8_t uvm2_pad_actions(void);   /* v1.4.17: the game's six, bit 4 stick-up act
 int     uvm2_buttons_phys(int i); /* entry i's input: 0-3 buttons, 4 stick up, 5 stick down */
 int  uvm2_options_menu(void);                        /* the OPTIONS screen, from a game */
 void uvm2_intro(void);                               /* the Vectrex Studio card */
+void uvm2_config_stage_ref(const int16_t *ref);      /* v1.4.19: the STAGE reference figure */
+const int16_t *uvm2_config_stage_ref_get(void);      /* {n, x0,y0, ...} per polyline, then 0 */
+#define UVM2_HAS_STAGE_REF 1                         /* v1.4.19 on */
 #define UVM2_HAS_BUTTON_MAP 1                        /* v1.4.11 on */
 ```
 

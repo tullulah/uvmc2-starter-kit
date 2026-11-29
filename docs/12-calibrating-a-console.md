@@ -123,6 +123,12 @@ If the combination seems to do nothing, read `uvm2_boot_combo` over SWD
 * **Button 4** saves to `.conf/uvm2.cfg` and starts the game. Release it and
   press it again: the press that launched the game does not count.
 
+**STAGE W / H / X / Y** (v1.4.19 on) are not the console's: they appear when the game
+declares `UVM2_SETTING_STAGE` (every game with the OPTIONS screen does), are saved in the
+game's own `.conf/<NAME>.CFG`, and fit its picture under an overlay. While one is selected
+the screen draws the edge of the game's screen and its reference figure. See
+[14](14-options-intro-and-fit.md).
+
 Saving creates `.conf/` and the file if they do not exist. If the save fails,
 `uvm2_sd_error` says why ([06](06-sound-input-sd.md)).
 

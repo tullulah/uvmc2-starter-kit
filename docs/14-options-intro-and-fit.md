@@ -1,4 +1,4 @@
-# 14 — The OPTIONS screen, the intro card and fitting the picture
+# 14 — The OPTIONS screen, the intro card and fitting the picture (and the overlay)
 
 What a finished game on the UVMC2 has around it, from SDK v1.4.8 on: the Vectrex Studio
 card, a standard OPTIONS screen with the settings the player expects (the screen's
@@ -40,6 +40,7 @@ void uvm2_game_settings(void)
 | `UVM2_SETTING_OPTIONS` | 32 | the standard OPTIONS screen; brings HZ, MENU, BRIGHT and BUTTONS |
 | `UVM2_SETTING_BUTTONS` | 64 | the CONTROLS line, the button map (`uvm2_setting_buttons`) |
 | `UVM2_SETTING_TURN` | 128 | TURN WITH STICK / BUTTONS (`uvm2_setting_turn`), v1.4.17 on |
+| `UVM2_SETTING_STAGE` | 256 | STAGE W / H / X / Y on the calibration screen: the picture fitted under an overlay, v1.4.19 on; OPTIONS brings it |
 
 Declare only what means something in your game. A vertical arcade game does not offer
 SCREEN; a game with no jack sound does not offer SOUND. `ROTATE` and `AUDIO` appear on the
@@ -104,6 +105,10 @@ overrides at once). `uvm2_draw_intensity_current()` still returns what the game 
 for.
 
 `uvm2_options_menu()` opens the same screen from inside a game, for a pause menu.
+
+**On a PiTrex (v1.4.19 on) there is no SOUND line.** Its "jack" is the game's mix sent to the
+console's own DAC, so both choices came out of the console; the SDK drops
+`UVM2_SETTING_AUDIO` there and takes the jack's path.
 
 ### The buttons
 
@@ -186,6 +191,73 @@ for instance. `UVM2_HAS_VIEW_FIT` says the SDK has it (v1.4.11 on).
 the coordinate range the game's code can produce; a box that is too large leaves the
 picture small, and one that is too small pushes it off the tube.
 
+## Fitting the picture under an overlay: STAGE (v1.4.19)
+
+An overlay is a plastic sheet fixed in front of the tube; the picture has to be stretched and
+moved until it sits under it, and every console draws a little differently. Every game with
+the OPTIONS screen has four more fields on CALIBRATE, saved in the game's own
+`.conf/<NAME>.CFG` (`stage1_w` .. `stage4_y`):
+
+| field | what | range | default |
+|---|---|---|---|
+| STAGE W | width, per mille (1000 = as the game draws) | 500 .. 1500 | 1000 |
+| STAGE H | height, per mille | 500 .. 1500 | 1000 |
+| STAGE X | offset right, device units | -64 .. 64 | 0 |
+| STAGE Y | offset up, device units | -64 .. 64 | 0 |
+
+They apply to everything the game draws, after the rotation and the fit above, so what is
+lined up is the picture as played. While a STAGE field is selected the screen draws **the edge
+of the game's screen** (the box it gave `uvm2_view_field`), and on it the game's **reference
+figure** if it registered one: its playfield, taken from its own frames.
+
+A game with one overlay per screen (Donkey Kong has four) has four slots and says which one is
+in force with `uvm2_stage_slot(n)` before it draws that screen; the calibration screen edits
+the slot in force. `#ifdef UVM2_HAS_STAGE`.
+
+### Giving a game its reference figure
+
+The figure is compiled into the game, not read from the card: polylines in `v_directDraw32`'s
+units, taken from the game's own drawing in the UVM2 emulator.
+
+1. `make uvm2`, for the `.um2` and its ELF (the emulator needs the ELF to find
+   `v_directDraw32`).
+2. Capture two frames of play some seconds apart, in the IDE's emulator
+   (`vectrex-pseudo-python/ide/frontend`). `CAPTURA` is the frame, `PULSA` presses buttons by
+   frame (`frame:buttons:frames held`: leave OPTIONS with 4, then coin and start):
+
+   ```sh
+   PULSA="100:4:8,300:3:12,400:4:12" CAPTURA=1000 CAPTURA_OUT=a.json \
+       node tools/correr_uvm2.mjs game.um2 1010 game.elf
+   PULSA="100:4:8,300:3:12,400:4:12" CAPTURA=1400 CAPTURA_OUT=b.json \
+       node tools/correr_uvm2.mjs game.um2 1410 game.elf
+   ```
+
+3. Keep what the two frames share -- the playfield is drawn the same every frame, the player,
+   the enemies and the score are not:
+
+   ```sh
+   python3 sdk/uvm2-sdk/tools/stage_ref.py src/game_stage_ref.h GAME_STAGE_REF a.json b.json
+   ```
+
+4. Register it beside the settings:
+
+   ```c
+   #include "game_stage_ref.h"
+
+   void uvm2_game_settings(void)
+   {
+       uvm2_config_game("GAME", UVM2_SETTING_OPTIONS);
+   #ifdef UVM2_HAS_STAGE_REF
+       uvm2_config_stage_ref(GAME_STAGE_REF);
+   #endif
+   }
+   ```
+
+Look at what was kept before shipping it: a capture that landed on the title screen or a menu
+keeps that instead of the playfield. The figure costs SRAM (a few hundred bytes to ~2 KB); a
+game with nothing fixed to show is better off with the screen's edge alone. The whole of it is
+in `sdk/docs/calibration.md`.
+
 ## The reset button, with the card and the screen
 
 One press of the console's reset starts the game again — through the card and the OPTIONS
@@ -194,5 +266,6 @@ screen if it has them — and two presses within a second go back to the UVMC2's
 
 ## Where they live
 
-`uvm2_config.h` (settings, buttons, the screen, the card), `uvm2_draw.h` (the fit),
-`uvm2_options.c`, `uvm2_intro.c`. The API is in [08](08-api-reference.md).
+`uvm2_config.h` (settings, buttons, the screen, the card, the reference figure), `uvm2_draw.h`
+(the fit, the stage), `uvm2_options.c`, `uvm2_intro.c`, `uvm2_wizard.c` (the STAGE fields),
+`tools/stage_ref.py`. The API is in [08](08-api-reference.md).
