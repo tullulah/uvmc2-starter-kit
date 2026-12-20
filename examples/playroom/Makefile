@@ -34,7 +34,7 @@ UVM2_OBJCOPY = arm-none-eabi-objcopy
 UVM2_CFLAGS  = -mthumb -mcpu=cortex-m33 -mfloat-abi=soft -ffreestanding -O2 -std=gnu11 \
                -ffunction-sections -fdata-sections -DVPY_RP2350 \
                -Isrc -I$(VPY_C_SDK)/include -I$(PITREX_INC) -I$(UVM2_SDK) \
-               $(DENT_POOLS) $(FX_POOL) $(PHYS_TABLES) $(EXTRA_DEFS)
+               $(DENT_POOLS) $(FX_POOL) $(PHYS_TABLES) $(SOFT_POOLS) $(EXTRA_DEFS)
 
 # THE TABLES, SIZED FOR THIS GAME. With the SDK's defaults the image did not fit:
 # .bss overflowed RAM by 41508 bytes (2026-10-04). Every source must see the same
@@ -58,6 +58,11 @@ FX_POOL = -DVPYFX_MAX=336
 # 55 pairs of 11 is 220, so 256. A contact table that overflows is counted
 # (vpyp_stats), never silent.
 PHYS_TABLES = -DVPYP_MAX_BODIES=16 -DVPYP_MAX_CONTACTS=256 -DVPYENT_MAX=16
+
+# vpysoft: only JELLY has soft bodies, and at most a flag (40 points, 123 springs), a blob
+# (17, 32) and a cube (9, 20) at once: 66 points and 175 springs, where the SDK keeps 256
+# and 640. Without this the image was 4128 bytes too big (2026-12-20).
+SOFT_POOLS = -DVPYSOFT_MAX_POINTS=96 -DVPYSOFT_MAX_SPRINGS=256
 
 # THE RESET BUTTON'S WATCH IS OFF IN THIS GAME, for now. On the UVMC2 (2026-10-04) the
 # game reset itself as soon as the hub drew, with nobody near the button — the same as
