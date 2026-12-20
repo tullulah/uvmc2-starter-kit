@@ -46,7 +46,8 @@ be given to anyone.
 ## What happens on the card
 
 * **Installing.** Copy the `.uvp` to the card's top. On a **UVMC2**, start the installer
-  (`installer.um2`) from the cartridge's menu; its firmware cannot install by itself. On a
+  (`installer.um2`, built from `sdk/tools/installer/` with `make uvm2`) from the cartridge's
+  menu; its firmware cannot install by itself. On a
   **PiTrex**, the menu installs whatever is waiting when it starts. Each package is deleted
   once installed. A failed one stays, and what it had copied is taken back. A new version
   of a game replaces the old one.

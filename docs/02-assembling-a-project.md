@@ -39,6 +39,9 @@ UVM2_CFLAGS  = -mthumb -mcpu=cortex-m33 -mfloat-abi=soft -ffreestanding -O2 -std
 include $(UVM2_SDK)/uvm2.mk
 ```
 
+The `-mfloat-abi=soft` there is history: `uvm2.mk` adds the FPU's flags after it, and the last one
+wins. Every float of a game runs on the FPU; write `float`, not `double`.
+
 `uvm2.mk` adds `sdk_rp2350.c`, the whole `uvm2-sdk`, the Rust crates, the linker
 script, the startup code and the packaging step.
 

@@ -2,6 +2,8 @@
 build/
 build_uvm2/
 build_rp2350/
+build_pitrex/
+build_pitrex1/
 build_wasm/
 target/
 
@@ -13,3 +15,6 @@ third_party/pico-sdk/
 # Python bytecode from the host-side tools
 __pycache__/
 *.pyc
+
+# A look at animation_demo's film (make film)
+examples/animation_demo/sheet.svg

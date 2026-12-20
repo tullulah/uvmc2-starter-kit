@@ -359,6 +359,20 @@ MUL=36 OX=-13356 OY=-13968 /tmp/count /tmp/frame.txt    # AAE ports
 /tmp/count /tmp/frame.txt                               # identity
 ```
 
+## Pictures of a game, with no console
+
+`sdk/tools/shot/shot.py GAME_DIR FRAMES [--input "100:1 200-220:x127"]` (SDK v1.5.0) compiles the
+game for the computer, plays it and writes those frames as SVG. It shows what the game asks for, not
+what the beam does with it.
+
+## Over USB, with no probe
+
+In a game built with `UVM2_USB_MONITOR=1`, `sdk/tools/uvmc2_var.py game.elf NAME` reads a global
+variable while it runs, and `NAME=VALUE` writes it. The ELF must be that of the build on the console.
+
+When the numbers are right and the screen is not, point a camera at it:
+[18](18-camera-and-scope.md).
+
 ## Rules that were learned expensively
 
 * **Compare the binaries before comparing the measurements.** Four identical

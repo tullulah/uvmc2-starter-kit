@@ -1,11 +1,11 @@
 # Working in this repository
 
 This is a self-contained kit for writing Vectrex games that run on a **UVMC2**
-(an RP2350 cartridge). It builds with no dependency on anything outside this
+(an RP2350 cartridge) and on a **PiTrex** (a Raspberry Pi Zero in the cartridge slot). It builds with no dependency on anything outside this
 directory except the toolchain and a pinned pico-sdk that `./setup.sh` clones.
 
 `README.md` covers setup and building. For the code itself, do **not** start by
-reading the tree — these four pages exist so you do not have to:
+reading the tree — these pages exist so you do not have to:
 
 | you want to… | read |
 |---|---|
@@ -14,6 +14,12 @@ reading the tree — these four pages exist so you do not have to:
 | port an arcade game | **`docs/11-porting-from-mame.md`** (which route?) then **`docs/10-porting-an-aae-game.md`** (how) |
 | understand why something is the way it is | `docs/00-index.md` → 01–07, in order |
 | explain a picture that is wrong on one console and fine on another | **`docs/12-calibrating-a-console.md`** |
+| draw curves, make an animation or its music | **`docs/16-curves-films-and-music.md`**, then `sdk/docs/` |
+| build for a PiTrex, or use its WiFi and Bluetooth | **`docs/17-pitrex.md`** |
+| see what the console really draws | **`docs/13-usb-upload-and-debug.md`**, **`docs/18-camera-and-scope.md`** |
+
+`sdk/CLAUDE.md` is the SDK's own version of this page: the short list of rules for writing a game,
+and how to look at your own work.
 
 The SDK's own comments are the primary record, and several files are worth
 reading in full before touching them: `uvm2_bus.h`, `uvm2_smp.h`,
@@ -21,16 +27,38 @@ reading in full before touching them: `uvm2_bus.h`, `uvm2_smp.h`,
 
 ---
 
+## If you are asked for a new game
+
+1. Copy `examples/hello_uvmc2` to `game/<name>` and edit `UVM2_NAME` and `UVM2_SRCS`. Do not start
+   from `game/tacscan`, which is an arcade emulator.
+2. Look each call up in `docs/08-api-reference.md` or its header. Do not write one from memory.
+3. Get something moving first, build, and add one thing at a time.
+4. Look at what it draws before saying it works. In order of cost: frames of it as pictures,
+   with `sdk/tools/shot/shot.py`, the console over USB, a camera on the screen. Say which of them you did.
+5. Ask the person at the console only for what you cannot find out yourself: whether it flickers,
+   whether it feels right. One question at a time.
+
+The usual mistakes: ending a frame with `v_WaitRecal()` instead of through libvpy (nothing appears);
+too many strokes (the whole picture flickers); drawing things in alternate frames (both flicker);
+`double` where `float` would do; ROMs or keys in the repository.
+
+---
+
 ## Orientation
 
 ```
 examples/hello_uvmc2/   the smallest complete game. Copy this to start a new one.
+examples/curve_demo/    curves, and the pattern that shows whether a console draws them right.
+examples/animation_demo/  a short film drawn by code.
 game/tacscan/           the full worked example: an arcade game emulated in C.
 sdk/uvm2-sdk/           the runtime that lives inside the .um2 image.
 sdk/rp2350-sdk/         the game-facing API (v_directDraw32 &c.) + linker scripts.
 sdk/vectrex-draw/       the beam model (Rust, no_std).
 sdk/vectrex-bus/        the PIO + DMA bus stream (Rust, no_std).
 sdk/vpy-c/              libvpy: shapes, sprites, text, input, sound.
+sdk/pitrex/             the PiTrex's side of the SDK.
+sdk/tools/              the cartridge over USB, packages, animation and measuring tools.
+sdk/docs/               guides: curves, animation, music, PiTrex, camera, scope, packages.
 third_party/aae/        the arcade emulator sources game/tacscan is built on.
 ```
 
@@ -117,6 +145,9 @@ Three calls per stroke: intensity, absolute jump, delta, all in 1/16 of a unit.
 Collinear merging, Douglas-Peucker, stroke reordering, an intensity cache and
 clipping all existed once and every one was eventually measured as a shimmer, a
 displaced stroke or missing geometry. What the game asks for is what gets drawn.
+(Curves are another path, `uvm2_draw_bezier` and company, with a few numbers of their own per board.
+They were measured too: `sdk/docs/curves.md`. The many `uvm2_curve_*` variables are the instruments
+of those measurements, not settings for a game.)
 
 **5. `/RAMP` lives inside the Port B constants.**
 Port A *is* the beam's DAC. Any Port B byte written while Port A carries

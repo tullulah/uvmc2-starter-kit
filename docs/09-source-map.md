@@ -107,6 +107,22 @@ Sizes are rounded; they tell you whether a file is a glance or a session.
 | `pitrex-sim/include/vectrex/vectrexInterface.h` | 75 | **The backend-neutral contract.** 20 declarations; the most important file in the kit per byte. |
 | `pitrex-sim/sdk_host.c` | — | The host/WASM implementation of that contract. |
 | `sdk/tools/package_um2.py` | 60 | The 20-byte `.um2` header. |
+| `sdk/tools/uvmc2.py`, `uvmc2_var.py` | 600+60 | The cartridge over USB: upload, run, log, gdb; a running game's variables by name. |
+| `sdk/tools/uvp.py`, `sdk/tools/installer/` | — | Packages for every board, and the UVMC2's program that installs them. |
+| `sdk/tools/anim/` | — | `silhouette.py`: pictures of shapes that hide each other, as a recording of beziers. `make_song.py`: a song in sections of known length. |
+| `sdk/tools/bench/` | — | A photo of the screen (`photo.sh`, macOS) and a Hantek scope over USB (`scope_grab.py`, `scope_shot.py`). |
+
+## `sdk/pitrex/` — the PiTrex
+
+| file | what it is |
+|---|---|
+| `pitrex.mk` | The build, for both Pi Zeros. A game gets it through `uvm2.mk`. |
+| `uvm2_bus_pitrex.c`, `uvm2_pitrex_main.c` | How a list reaches the bus on this board, and its start-up. |
+| `uvm2_jack_pitrex.c` | The jack's sound, out of the console's speaker or a Bluetooth one. |
+| `uvm2_pitrex_pad.h`, `uvm2_pitrex_sound.h` | The Bluetooth controller and speaker as a game may see them. |
+| `uvm2_pitrex_v3d.c` | The Zero 2's graphics unit as a depth buffer. |
+
+The menu and the radios are another repository: [17](17-pitrex.md).
 
 ## `sdk/third_party/fatfs/` — the file system
 
@@ -162,6 +178,27 @@ Only what `game/tacscan` needs is here (~52 files). Other AAE games need more.
 | `occlusion_demo` | Three turning meshes, one swinging through the others, with occlusion on and off. |
 | `geometry_card` | A test card to photograph: is a unit the same size in x and y, and where does the glass end. |
 
+What they draw, made on the computer by their own code (`docs/img/make.sh`):
+
+| physics_demo | soft_demo | bone_demo |
+|---|---|---|
+| ![physics_demo](img/physics_demo_260.svg) | ![soft_demo](img/soft_demo_100.svg) | ![bone_demo](img/bone_demo_60.svg) |
+
+| scene_demo | fx_demo | playroom |
+|---|---|---|
+| ![scene_demo](img/scene_demo_60.svg) | ![fx_demo](img/fx_demo_118.svg) | ![playroom](img/playroom_260.svg) |
+
+| occlusion_demo | occlusion_demo | geometry_card |
+|---|---|---|
+| ![occlusion_demo](img/occlusion_demo_60.svg) | ![occlusion_demo](img/occlusion_demo_61.svg) | ![geometry_card](img/geometry_card_10.svg) |
+
+## `examples/curve_demo/`, `examples/animation_demo/`
+
+| dir | what it is |
+|---|---|
+| `curve_demo` | Curves as one lit stroke: shapes from a function, beziers, a spline that moves, and the serpentine that shows whether long strokes stay parallel. Needs SDK v1.5.0. |
+| `animation_demo` | A four-second film drawn by `tools/animate.py` and played as a recording of beziers. Needs SDK v1.5.0. |
+
 ## `examples/hello_uvmc2/`
 
 | file | ~lines | what it is |
@@ -200,6 +237,10 @@ for ever).
 | how to fill an area, or draw a shaded image, on a vector screen | [04](04-drawing.md) "Raster images and filled shapes", then `sdk/vpy-c/include/vpy.h` |
 | why a solid is see-through, or the occluder seems not to work | `sdk/vpy-c/include/vpy3d.h` ("ONE SOLID HIDING ANOTHER"), then [08](08-api-reference.md) "3D" |
 | what shape a unit is on the glass, and where the glass ends | `examples/geometry_card/src/main.c`, photographed; [08](08-api-reference.md) "3D" |
+| how to draw a curve, and what it costs | [16](16-curves-films-and-music.md), then `sdk/docs/curves.md` |
+| how to make a film, or a song for it | [16](16-curves-films-and-music.md), then `sdk/docs/animation.md`, `sdk/docs/music.md` |
+| how to build for a PiTrex, and use its WiFi and Bluetooth | [17](17-pitrex.md), then `sdk/docs/pitrex.md` |
+| what the console really draws, measured from outside | [18](18-camera-and-scope.md) |
 | why text leans into diagonals on some consoles | [12](12-calibrating-a-console.md), "The zero" |
 
 ## Files whose *comments* are the documentation

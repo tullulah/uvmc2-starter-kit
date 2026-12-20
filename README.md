@@ -2,13 +2,18 @@
 
 Everything needed to write, build and run a game on the **Ultimate Vectrex
 Multicart 2** (UVMC2 / UVM2) — an RP2350 cartridge for the Vectrex — with no
-dependency on anything outside this directory.
+dependency on anything outside this directory. The same game also builds for a
+**PiTrex** ([docs/17](docs/17-pitrex.md)).
+
+**Want to make a game by describing it?** Open this folder with Claude Code:
+[docs/19](docs/19-making-a-game-with-claude.md).
 
 The kit contains:
 
 * the **SDK** that draws on the Vectrex from an RP2350: the command list, the
   beam model, dual core, the PIO + DMA bus stream, sound, input and an SD reader;
-* a **minimal example game** (`examples/hello_uvmc2/`) to copy;
+* a **minimal example game** (`examples/hello_uvmc2/`) to copy, and others,
+  each showing one part of the libraries (`docs/09-source-map.md` lists them);
 * a **full worked example** (`game/tacscan/`): a Sega G80 arcade game emulated in
   C, with its romset, its sampled sound and its host test harness;
 * **documentation** (`docs/`) explaining why each piece is the way it is.
@@ -136,6 +141,12 @@ shows the game's `DEBUG_PRINT` text, and `arm-none-eabi-gdb` debugs it on the co
 with no probe. See [13](docs/13-usb-upload-and-debug.md). The console's **reset**
 button: one press starts the game again, two go back to the menu.
 
+### On a PiTrex, over WiFi
+
+`make pitrex` builds the same game for a Raspberry Pi Zero 2 W, and with
+`PITREX_BOARD=zero1` for the first Pi Zero W. The card, sending programs over the
+network and Bluetooth controllers and speakers are in [docs/17](docs/17-pitrex.md).
+
 ### Calibrating the console
 
 If text leans into diagonals, columns cascade to one side, or glyphs fall apart,
@@ -162,7 +173,8 @@ void uvm2_game_settings(void)
 
 [docs/14](docs/14-options-intro-and-fit.md) has all of it. For filled shapes and raster
 images (`DRAW_RASTER`, `DRAW_FILLED_POLYGON`, `FILL_ROWS`), see
-[docs/04](docs/04-drawing.md#raster-images-and-filled-shapes).
+[docs/04](docs/04-drawing.md#raster-images-and-filled-shapes). For curves, animations and
+music, [docs/16](docs/16-curves-films-and-music.md).
 
 ---
 
@@ -173,6 +185,8 @@ setup.sh                   tool check + pico-sdk clone
 CLAUDE.md                  orientation for an AI assistant working in this tree
 docs/                      how it all works, and why
 examples/hello_uvmc2/      the smallest complete game — START HERE
+examples/curve_demo/       curves as one smooth stroke, and a test pattern for them
+examples/animation_demo/   a short film drawn by code
 game/tacscan/              the full worked example (arcade emulation)
 sdk/                       SUBMODULE: github.com/tullulah/uvmc2-sdk
   uvm2-sdk/                the UVM2 runtime: bus, draw, dual core, sound, SD, syscalls
@@ -184,7 +198,10 @@ sdk/                       SUBMODULE: github.com/tullulah/uvmc2-sdk
   vectrex-bus/             the PIO + DMA bus stream, in Rust
   vpy-c/                   libvpy: a small game library (shapes, text, input, sound)
   pitrex-sim/              the host/simulator side of the same API
-  tools/package_um2.py     wraps a .bin in the 20-byte .um2 header
+  pitrex/                  the same runtime on a PiTrex
+  tools/                   the .um2 header, the cartridge over USB, packages,
+                           animation and measuring tools
+  docs/                    guides: curves, animation, music, PiTrex, camera, scope
   third_party/fatfs/       ChaN's FatFs: the SD card's file system (FAT + exFAT)
 third_party/
   aae/                     the arcade emulator sources tacscan is built on

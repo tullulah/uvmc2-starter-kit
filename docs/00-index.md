@@ -25,6 +25,10 @@ know X" to the one file that answers it. If you are about to port an arcade game
 | [13 — Over USB: upload, run, debug](13-usb-upload-and-debug.md) | `uvmc2.py`, the debug monitor and the SD bridge, gdb with no probe, the game's text, the pause sign |
 | [14 — The OPTIONS screen, the intro card and fitting the picture](14-options-intro-and-fit.md) | The standard package around a finished game: its settings and the OPTIONS screen, remapping the buttons, the Vectrex Studio card, the picture as large as the tube shows, and fitting it under an overlay (STAGE, the reference figure) |
 | [15 — Shipping a game: the Universal Vectrex Package](15-packages.md) | One `.uvp` for every board: `make uvp`, `uvp.toml`, how each board installs it, the records on the card, uninstalling |
+| [16 — Curves, films and music](16-curves-films-and-music.md) | Smooth strokes, a vector film drawn by code, songs that fall on the bars; `curve_demo` and `animation_demo` |
+| [17 — The same game on a PiTrex](17-pitrex.md) | Building for both Pi Zeros, and using their WiFi and Bluetooth |
+| [18 — A camera, and a scope](18-camera-and-scope.md) | Measuring what the console really draws |
+| [19 — Making a game with Claude](19-making-a-game-with-claude.md) | Describing a game and letting an assistant build it: how to ask, and how to let it see |
 
 Two conventions worth knowing before you start:
 

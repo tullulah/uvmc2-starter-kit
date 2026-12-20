@@ -179,6 +179,10 @@ right are elsewhere:
   system clock the SDK measures against the Vectrex's E at boot. If a jack game
   sounds consistently sharp or flat, that measurement is the first suspect.
 
+**A picture that follows the sound** (v1.5.0). `uvm2_jack_queued()` is how many samples have been
+written and not heard yet. Subtract them from what you have written and the result is what the
+player is hearing now, also through a Bluetooth speaker, which is later than the jack.
+
 ### The worked example: Tac/Scan's two paths
 
 `game/tacscan/` plays the same 22 sounds either way, and the player chooses on the
@@ -288,6 +292,13 @@ the first reading is taken as the centre and subtracted from every one after.
   `if (x > 32)` game code behaves as it does on a real cartridge.
 * **analog**: the centred value, 0 inside a small dead zone.
 
+**The second controller's stick** (v1.5.0) is read only if the game asks, because it costs two more
+conversions a frame: `uvm2_input_set_two_sticks(1)`. Until then its axes are 0. Its buttons were
+always there.
+
+**A Bluetooth controller on a PiTrex** arrives as the first controller, with no change in the game:
+[17](17-pitrex.md).
+
 There used to be a separate digital read that probed the comparator with the DAC
 at ±64. It left a **dot** on the tube: with the brightness up, a spot on the
 diagonal that followed the stick, in every game and in the BIOS menu, and none in
@@ -373,6 +384,16 @@ divider actually produced, which is not what was asked for. Building with
 `-DUVM2_SD_BITBANG` brings the old transport back over the same pins, so a card
 that reads one way and not the other tells you the speed is the fault.
 
+When FatFs asks for more than one sector at once, which it does for any `f_read`
+covering whole sectors (up to the end of a cluster), the driver reads the run with
+**CMD18** and stops it with CMD12, instead of one CMD17 per block. If a run fails it
+is read again block by block. `uvm2_sd_diag.multi` counts the CMD18 runs and
+`multi_fail` counts the retreats, so a card that refuses CMD18 is visibly slower and
+not silently so. The gain grows with the read size: a 1 KB `uvm2_sd_next` is a run
+of two, while a whole-file `uvm2_sd_read` is a run per cluster. It is in everyday use on
+consoles; the retreat after a failed run has only been seen against a simulated card
+(`sdk/uvm2-sdk/tools/uvm2_sd_card.c`).
+
 ```c
 int      uvm2_sd_init(void);
 uint32_t uvm2_sd_read(const char *path, unsigned char *dst, uint32_t max);
@@ -422,7 +443,8 @@ Things worth knowing:
   says how many are open.
 * **`uvm2_sd_diag` says what was mounted** (`fs_type`: 2 FAT16, 3 FAT32, 4 exFAT),
   the raw FatFs `fresult` behind the last error, and `reads`/`writes` block
-  counters — if those do not move, the card was never touched.
+  counters — if those do not move, the card was never touched. `multi` and
+  `multi_fail` say how many reads went through CMD18 and how many fell back.
 * **`IO_ERROR` is its own code.** A block that fails mid-file used to return a
   short count with no error at all; now it says so.
 * **Tested against real images**: `sdk/uvm2-sdk/tools/uvm2_sd_test.sh` makes

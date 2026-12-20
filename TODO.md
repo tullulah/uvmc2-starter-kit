@@ -8,10 +8,11 @@ The constraints every entry is written against:
 * **Strokes are the budget.** A full command list is worth ~940 strokes at 50 Hz
   (`vpy.c`, `VPY_SB_MAX`). Anything that multiplies geometry has to say how many
   strokes it adds, and degrade by priority (`vpy_set_priority`) rather than drop.
-* **Integer only.** libvpy and vpy3d are fixed point (Q14 trig, Q16 parameters).
-  The images build with `-mfloat-abi=soft`; new maths stays fixed point.
-* **No depth buffer.** Anything that hides anything goes through the occluder
-  (`vpy3d_occl_*`), near to far.
+* **Fixed point in the calls, float where it pays.** libvpy and vpy3d take integers (Q14 trig,
+  Q16 parameters). Images have run on the FPU since v1.4.1, so a hot loop may use `float`, never
+  `double`.
+* **Hiding costs.** The occluder (`vpy3d_occl_*`, near to far) is for a few convex boxes. Since
+  v1.5.0 there is also a depth buffer (`vpy3d_set_zbuf`), which needs its memory at build time.
 * **Deterministic.** Replays and the host harness depend on the same inputs giving
   the same frame. No wall-clock time in simulation; one seeded PRNG.
 

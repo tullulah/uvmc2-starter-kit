@@ -60,6 +60,8 @@ int main(int argc, char **argv)
     vpy_set_text_size(ts);
     /* Drawn from x = 0 so the extents ARE the offsets from the origin. */
     vpy_print_text(0, 0, s);
+    /* Text goes into the stroke buffer; only a flush reaches v_directDraw32. */
+    vpy_flush();
 
     if (!seen) { printf("nothing drawn\n"); return 1; }
 

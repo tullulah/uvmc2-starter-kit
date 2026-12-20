@@ -176,6 +176,13 @@ order they are drawn, so an image drawn as several pieces is thinned evenly acro
 counted per image, the rows where two pieces meet were both dropped and the letters came
 out cut.
 
+## Curves
+
+From SDK v1.5.0 a path can be one lit stroke that bends: `uvm2_draw_bezier`, a builder for shapes
+given as a function, `uvm2_draw_spline` through points. They do not pass through libvpy's stroke
+buffer. [16](16-curves-films-and-music.md) has the calls, the costs and an example; how the beam is
+made to bend is in `sdk/docs/curves.md`.
+
 ## Things that are not what they look like
 
 * **The shift register is not "brightness change".** A game that never changes

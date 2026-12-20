@@ -26,7 +26,7 @@ written in terms of everything lower and they can be mixed freely.
 
 ## Level 1 — libvpy
 
-`#include <vpy.h>`, and add `$(VPY_C_SDK)/vpy.c` to `UVM2_SRCS`. Integer-only on
+`#include <vpy.h>`, and add `$(VPY_C_SDK)/vpy.c` to `UVM2_SRCS`. Integers in its calls on
 purpose (no `<math.h>`), so it compiles to plain integer ARM that hardware, host
 and simulator all run identically.
 
@@ -54,6 +54,7 @@ void vpy_draw_rect(int x,int y,int w,int h,int b);            /* x,y = lower-lef
 void vpy_draw_filled_rect(int x,int y,int w,int h,int b);     /* the fill below, 4 corners */
 void vpy_draw_polygon(const int *xy,int n,int b);             /* n vertices, xy[2n] */
 void vpy_draw_line_dev(int32_t x0,int32_t y0,int32_t x1,int32_t y1,int b);  /* deflection units */
+int  vpy_draw_curve_dev(const int32_t *xy,int n,int b);       /* one smooth stroke (v1.5.0), deflection units */
 ```
 
 Filled shapes and raster images (v1.4.14), the way Exidy's vector boards draw them:
@@ -516,7 +517,18 @@ void vpysoft_push(int body,int32_t vx,int32_t vy,int32_t vz);     /* a hit, a gu
 void vpysoft_step(void);                                          /* once per frame */
 void vpysoft_draw(int body,int br,int occlude);  void vpysoft_draw2d(int body,int br);
 const vpysoft_stats_t *vpysoft_stats(void);      /* stretch, area_error_q8, drawn, shed, refused */
+
+/* v1.5.0: a body that grows while it moves, and can be torn */
+int     vpysoft_open(int max_points,int max_springs);
+int     vpysoft_add_point(int body,int32_t x,int32_t y,int32_t z);
+int     vpysoft_add_spring(int body,int a,int b,int stiff_q8,int visible,int32_t rest);
+void    vpysoft_cut(int body,int j);                                  /* spring j, of any body */
+int32_t vpysoft_spring_stretch(int body,int j);
+void    vpysoft_nudge(int body,int i,int32_t vx,int32_t vy,int32_t vz);   /* one point */
+void    vpysoft_set_curves(int on);              /* cloths and blobs as smooth strokes */
 ```
+
+`vpyrope_set_curves(1)` does the same for ropes. A body drawn with occlusion keeps its lines.
 
 A blob keeps its area by pushing its rim along the area's gradient each pass:
 without that pressure a dropped ring kept 85% of its area, with it 99%. A mesh gets
@@ -825,6 +837,24 @@ rate.
 **The brightness gain** (`uvm2_setting_bright`, percent) multiplies every intensity in
 `uvm2_draw_intensity`; `uvm2_draw_intensity_current()` still returns what the game asked.
 
+**Curves** (v1.5.0; floats, device units from the centre; each is one lit stroke, and returns the
+pieces drawn). [16](16-curves-films-and-music.md) is the introduction.
+
+```c
+void uvm2_draw_curves_long(void);                          /* once, at start-up */
+int  uvm2_draw_bezier(const float *x,const float *y,int n);   /* A C C A C C A ...: n = 3k + 1 */
+int  uvm2_draw_spline(const float *x,const float *y,int n);   /* smooth through the points */
+int  uvm2_draw_curve(const float *x,const float *y,int n);    /* a polyline, points ~4.5 apart */
+void uvm2_bz_begin(void);                                  /* a path built in pieces: */
+void uvm2_bz_fn(void (*f)(void *ctx,float t,float *x,float *y),void *ctx,float t0,float t1,int nseg);
+void uvm2_bz_line(float x,float y);
+int  uvm2_bz_draw(void);
+float uvm2_fsin(float), uvm2_fcos(float), uvm2_fatan2(float y,float x);   /* inline, on the FPU */
+
+void uvm2_draw_jump_exact(int on);      /* ~35 cycles a jump more, for rows that must line up */
+int  uvm2_draw_sweep_sr_speed(int speed,const unsigned char *pattern,int n,int step);
+```
+
 The dump is the list the console was given, for `tools/list_from_sd.py` and
 `beam_sim.py` (see `07-measuring.md`). The screen goes dark while the card
 writes, so it is a capture, not a per-frame call; a refusal is counted with its
@@ -871,6 +901,7 @@ Command encoding and VIA register/bit names also live here:
 uint8_t  uvm2_read_buttons(void);      /* RAW: active-low, J1 in bits 0-3, J2 in 4-7 */
 uint32_t uvm2_read_axes(void);         /* four packed int8: j1x, j1y, j2x, j2y */
 void     uvm2_input_set_analog(int enable);   /* 0 = -127/0/+127 (default), 1 = centred analog */
+void     uvm2_input_set_two_sticks(int enable);   /* v1.5.0: j2x and j2y too; 0 (default) leaves them 0 */
 void     uvm2_psg_write(uint32_t reg,uint32_t value);
 uint8_t  uvm2_psg_read(uint32_t reg);
 ```
@@ -924,6 +955,7 @@ of the Vectrex's sound chip. `uvm2_jack.h`:
 #define UVM2_JACK_RATE 32000
 int  uvm2_jack_init(void);                      /* 1 = running, 0 = no jack on this board */
 int  uvm2_jack_space(void);                     /* samples to write now to stay ahead */
+int  uvm2_jack_queued(void);                    /* v1.5.0: written and not heard yet */
 void uvm2_jack_write(const int16_t *s,int n);   /* mono, UVM2_JACK_RATE */
 void uvm2_jack_write_lr(const int16_t *l,const int16_t *r,int n);   /* stereo, same ring */
 ```
