@@ -137,9 +137,11 @@ static uint32_t rd16(const unsigned char *p) { return (uint32_t)p[0] | ((uint32_
 int ts_jack_begin(void)
 {
     s_jack = uvm2_jack_init();
-    if (!s_jack)            { ts_jack_err = TS_JACK_E_NOJACK;  return 0; }
-    if (uvm2_psram_ready != 1) { ts_jack_err = TS_JACK_E_NOPSRAM; return 0; }
-    if (!uvm2_sd_open(TS_BUNDLE, &s_file)) { ts_jack_err = TS_JACK_E_NOFILE; return 0; }
+    /* A load that never starts leaves its reason on the card too: without it, "no log" is
+     * the same answer for no jack, no PSRAM, no file, a hang and a load not yet finished. */
+    if (!s_jack)            { ts_jack_err = TS_JACK_E_NOJACK;  s_log_pending = 1; return 0; }
+    if (uvm2_psram_ready != 1) { ts_jack_err = TS_JACK_E_NOPSRAM; s_log_pending = 1; return 0; }
+    if (!uvm2_sd_open(TS_BUNDLE, &s_file)) { ts_jack_err = TS_JACK_E_NOFILE; s_log_pending = 1; return 0; }
     s_size   = s_file.len;
     s_got    = 0;
     s_loading = 1;
@@ -172,6 +174,8 @@ int ts_jack_load_step(void)
                 ts_jack_err = TS_JACK_E_BADFILE;
                 uvm2_sd_close(&s_file);
                 s_loading = 0;
+                ts_jack_bytes = s_got;
+                s_log_pending = 1;
                 break;
             }
         }
@@ -219,16 +223,19 @@ void ts_jack_log(void)
     if (!s_log_pending) return;
     s_log_pending = 0;
 
-    static char line[256];
+    static char line[384];
     unsigned    n = 0;
     /* No printf here: libc_stub.c has no formatting, and pulling one in for eight numbers
      * would put a few KB of code into an image that lives in SRAM. */
     static const char *const label[] = {
-        "bytes ", "wall_ms ", "passes ", "kbps ", "us_max ", "sd_baud ", "err "
+        "bytes ", "wall_ms ", "passes ", "kbps ", "us_max ", "sd_baud ", "err ",
+        "sd_multi ", "sd_multi_fail ", "sd_reads ", "sd_fresult "
     };
     const uint32_t value[] = {
         ts_jack_bytes, ts_jack_wall_us / 1000u, ts_jack_passes,
-        ts_jack_kbps, ts_jack_us_max, uvm2_sd_diag.baud, ts_jack_err
+        ts_jack_kbps, ts_jack_us_max, uvm2_sd_diag.baud, ts_jack_err,
+        uvm2_sd_diag.multi, uvm2_sd_diag.multi_fail, uvm2_sd_diag.reads,
+        uvm2_sd_diag.fresult
     };
     for (unsigned i = 0; i < sizeof value / sizeof value[0]; i++) {
         for (const char *c = label[i]; *c && n < sizeof line - 16; c++) line[n++] = *c;
