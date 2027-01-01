@@ -25,10 +25,12 @@ uvm2_draw_bezier(ax, ay, 4);
 
 What each call draws, with pictures, is in the SDK's guide.
 
-Call `uvm2_draw_curves_long()` once at start-up: on a PiTrex it chooses the method for long strokes,
-and on the UVMC2 it changes nothing. What to keep in mind:
+Since SDK v1.6.0 there is a faster way to draw them, by Alberto Nanini: about a third less of the beam's
+time, and dimmer. On a PiTrex it is the default; on the UVMC2 call `uvm2_draw_curves_fast()` once at start-up.
+(`uvm2_draw_curves_long()`, which a PiTrex needed up to v1.5.1, is no longer necessary.) What to keep in mind:
 
-* a curve costs about a third of a millisecond to start, of the frame's 20, and 3 us for each unit;
+* a curve costs about a third of a millisecond to start, of the frame's 20, and 3 us for each unit, or 1.5
+  by the fast way;
 * it is drawn at once, outside libvpy's stroke buffer, which neither counts it nor can shed it;
 * it still has a few brighter dots, where X changes sign and where Y has to change: the guide shows
   them on a circle and says why;

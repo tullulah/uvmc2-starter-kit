@@ -52,6 +52,7 @@ speaker. Without it the menu switches the radios off before starting the game.
 What differs from a UVMC2:
 
 * the first Zero has **one core**: the game and the beam share each 20 ms, so measure there;
+* on the first Zero, a game built before SDK v1.6.0 plays its recorded sound slow on the console's speaker: build it again;
 * there is no PSRAM to think about, and no 496 KB limit;
 * its settings are in `config/`, where the UVMC2 uses `.conf/`;
 * code for this board alone goes inside `#ifdef UVM2_PITREX`.

@@ -836,12 +836,15 @@ rate.
 
 **The brightness gain** (`uvm2_setting_bright`, percent) multiplies every intensity in
 `uvm2_draw_intensity`; `uvm2_draw_intensity_current()` still returns what the game asked.
+`uvm2_bright_low` (v1.6.0; a variable the game sets, 0 = off) raises the dim intensities and leaves 127: at 60,
+20 becomes 70. For a picture with a lot drawn dim.
 
 **Curves** (v1.5.0; floats, device units from the centre; each is one lit stroke, and returns the
 pieces drawn). [16](16-curves-films-and-music.md) is the introduction.
 
 ```c
-void uvm2_draw_curves_long(void);                          /* once, at start-up */
+void uvm2_draw_curves_fast(void);                          /* once, at start-up: a third less of the beam's time (v1.6.0, by Alberto Nanini; a PiTrex's default) */
+void uvm2_draw_curves_long(void);                          /* needed on a PiTrex up to v1.5.1; no longer */
 int  uvm2_draw_bezier(const float *x,const float *y,int n);   /* A C C A C C A ...: n = 3k + 1 */
 int  uvm2_draw_spline(const float *x,const float *y,int n);   /* smooth through the points */
 int  uvm2_draw_curve(const float *x,const float *y,int n);    /* a polyline, points ~4.5 apart */

@@ -181,7 +181,8 @@ out cut.
 From SDK v1.5.0 a path can be one lit stroke that bends: `uvm2_draw_bezier`, a builder for shapes
 given as a function, `uvm2_draw_spline` through points. They do not pass through libvpy's stroke
 buffer. [16](16-curves-films-and-music.md) has the calls, the costs and an example; how the beam is
-made to bend is in `sdk/docs/curves.md`.
+made to bend is in `sdk/docs/curves.md`. Since v1.6.0 there is a faster way, by Alberto Nanini
+(`uvm2_draw_curves_fast()`; the default on a PiTrex).
 
 ## Things that are not what they look like
 
